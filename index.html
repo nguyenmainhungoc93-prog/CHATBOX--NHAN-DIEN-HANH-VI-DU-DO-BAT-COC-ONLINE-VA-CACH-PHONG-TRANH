@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chatbot Demo — Nhận Diện Nguy Hiểm Online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f2f4f7;margin:0;padding:20px;display:flex;justify-content:center}
+.container{display:flex;gap:20px;max-width:1100px;width:100%}
+.card{background:white;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.15);padding:15px}
+.chatbox{flex:2;display:flex;flex-direction:column}
+.header{background:#1e90ff;color:white;padding:10px;border-radius:8px;font-weight:bold;text-align:center;margin-bottom:10px}
+#chat{flex:1;border:1px solid #ddd;border-radius:10px;padding:10px;overflow:auto;background:#f9fbff}
+.msg{margin:8px 0;padding:10px;border-radius:8px;max-width:80%}
+.bot{background:white;border:1px solid #ddd}
+.user{background:#e7f7e7;border:1px solid #cdeccc;margin-left:auto}
+.input-area{margin-top:10px;display:flex;gap:10px}
+input{flex:1;padding:8px;border-radius:6px;border:1px solid #bbb}
+button{padding:8px 15px;border:none;border-radius:6px;background:#1e90ff;color:white;cursor:pointer}
+.stats{flex:1}
+.keyword{background:yellow;padding:2px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="chatbox card">
+    <div class="header">Chatbot Demo — Nhận Diện Nguy Hiểm Online</div>
+
+    <div id="chat"></div>
+
+    <div class="input-area">
+      <input id="input" placeholder="Nhập câu nói của bạn...">
+      <button onclick="sendMsg()">Gửi</button>
+    </div>
+
+    <button style="margin-top:10px;background:#0a84ff" onclick="appendBot('Tính năng đang được phát triển...')">
+      Tạo Tình Huống Thử Thách
+    </button>
+  </div>
+
+  <div class="stats card">
+    <h3>Thống Kê Nhận Diện Tình Huống</h3>
+    <div id="stats">Chưa có dữ liệu</div>
+  </div>
+</div>
+
+<script>
+var scenarios = [];
+
+function highlightKeywords(text, keys){
+  keys.forEach(k=>{
+    text = text.replaceAll(k, "<span class='keyword'>"+k+"</span>");
+  });
+  return text;
+}
+
+function appendUser(t){
+  let c=document.getElementById('chat');
+  let d=document.createElement('div');
+  d.className='msg user'; 
+  d.textContent=t; 
+  c.appendChild(d); 
+  c.scrollTop=c.scrollHeight;
+}
+
+function appendBot(t){
+  let c=document.getElementById('chat');
+  let d=document.createElement('div');
+  d.className='msg bot'; 
+  d.innerHTML=t; 
+  c.appendChild(d); 
+  c.scrollTop=c.scrollHeight;
+}
+
+function sendMsg(){
+  let txt=document.getElementById('input').value.trim().toLowerCase();
+  if(!txt) return;
+
+  appendUser(txt);
+
+  for(let sc of scenarios){
+    for(let k of sc.keys){
+      if(txt.includes(k)){
+        let response = highlightKeywords(sc.resp, sc.keys);
+        appendBot("<b>"+sc.title+"</b><br>"+response);
+        return;
+      }
+    }
+  }
+
+  appendBot("Không tìm thấy tình huống phù hợp.");
+}
+
+function importJSON(file){
+  let reader=new FileReader();
+  reader.onload=e=>{
+    scenarios=JSON.parse(e.target.result);
+
+    document.getElementById("stats").innerHTML = 
+      scenarios.map(s=> "- " + s.keys[0] + ": 0 lần").join("<br>");
+
+    appendBot("Đã tải "+scenarios.length+" tình huống vào hệ thống.");
+  };
+  reader.readAsText(file);
+}
+</script>
+
+<input type="file" accept="application/json" onchange="importJSON(this.files[0])" style="position:fixed;bottom:10px;left:10px">
+
+</body>
+</html>
